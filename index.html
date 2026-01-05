@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Саида - Ұзату тойына шақыру</title>
+    <meta name="description" content="Саиданың Ұзату тойына арналған шақыру билеті">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,400&family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'ivory': '#FFFFF0',
+                        'cream': '#F5F5DC',
+                        'gold': '#C5A059',
+                        'gold-light': '#E6C985',
+                        'deep-green': '#2C3E2D', 
+                    },
+                    fontFamily: {
+                        serif: ['"Cormorant Garamond"', 'serif'],
+                        sans: ['"Montserrat"', 'sans-serif'],
+                    },
+                    animation: {
+                        'float': 'float 6s ease-in-out infinite',
+                        'fade-in-up': 'fadeInUp 1s cubic-bezier(0.22, 1, 0.36, 1) forwards',
+                        'spin-slow': 'spin 12s linear infinite',
+                        'pulse-slow': 'pulse 3s infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-15px)' },
+                        },
+                        fadeInUp: {
+                            '0%': { opacity: '0', transform: 'translateY(40px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            overflow-x: hidden;
+            background-color: #FAFAF5;
+        }
+        
+        /* Smooth Scrolling */
+        html {
+            scroll-behavior: smooth;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #FAFAF5;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #C5A059;
+            border-radius: 3px;
+        }
+
+        /* Main Background Image - Layer 1 (Bottom - Fixed) */
+        .main-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -3;
+            background-image: url('3.jpg'); 
+            background-size: cover;
+            background-position: center;
+        }
+        
+        /* Pattern Overlay - Layer 2 (Middle) */
+        .pattern-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+            background-color: rgba(250, 250, 245, 0.85); /* Ivory tint */
+            background-image: 
+                radial-gradient(#C5A059 1px, transparent 1px),
+                radial-gradient(#C5A059 1px, transparent 1px);
+            background-size: 40px 40px;
+            background-position: 0 0, 20px 20px;
+            opacity: 0.15;
+        }
+        
+        /* Gradient Overlay for Readability */
+        .readability-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: linear-gradient(to bottom, rgba(255,255,240,0.9) 0%, rgba(255,255,240,0.7) 50%, rgba(255,255,240,0.9) 100%);
+        }
+
+        /* Parallax Ornaments - Layer 3 (Top/Floating) */
+        .ornament-bg {
+            position: absolute;
+            opacity: 0.25; 
+            pointer-events: none;
+            z-index: 0;
+            will-change: transform;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(197, 160, 89, 0.2);
+            box-shadow: 0 15px 35px -5px rgba(197, 160, 89, 0.15);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .glass-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px -5px rgba(197, 160, 89, 0.25);
+        }
+
+        /* Enhanced Reveal Animation */
+        .reveal {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: opacity 1.2s cubic-bezier(0.22, 1, 0.36, 1), transform 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Text Stagger Animation Class */
+        .stagger-text span {
+            display: inline-block;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.6s ease-out;
+        }
+        .reveal.active .stagger-text span {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* NEW Audio Player Styling - Top Left */
+        .music-control {
+            position: fixed;
+            top: 30px;
+            left: 30px;
+            z-index: 60;
+            background: rgba(255, 255, 255, 0.9);
+            color: #C5A059;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 20px rgba(197, 160, 89, 0.3);
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 1px solid #C5A059;
+            backdrop-filter: blur(5px);
+        }
+        .music-control:hover {
+            transform: scale(1.1);
+            background: #fff;
+        }
+        .music-control.playing {
+            animation: pulse-gold 2s infinite;
+        }
+        .music-control.paused i {
+            margin-left: 3px; /* visual correction for play icon */
+        }
+        
+        @keyframes pulse-gold {
+            0% { box-shadow: 0 0 0 0 rgba(197, 160, 89, 0.4); }
+            70% { box-shadow: 0 0 0 15px rgba(197, 160, 89, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(197, 160, 89, 0); }
+        }
+    </style>
+</head>
+<body class="text-stone-800 font-sans antialiased relative">
+
+    <!-- Background Layers -->
+    <div class="main-bg"></div>
+    <div class="pattern-overlay"></div>
+    <div class="readability-overlay"></div>
+
+    <!-- Background Ornaments (Upper Decorative Layer - Parallax) -->
+    <svg class="ornament-bg w-64 h-64 -top-10 -right-10 md:w-96 md:h-96 md:-top-20 md:-right-20 text-gold" data-speed="0.2" viewBox="0 0 100 100" fill="currentColor">
+        <path d="M50 0 C20 0 0 20 0 50 S20 100 50 100 S100 80 100 50 S80 0 50 0 Z M50 80 C35 80 20 65 20 50 S35 20 50 20 S80 35 80 50 S65 80 50 80 Z M35 50 A15 15 0 0 1 65 50 A15 15 0 0 1 35 50" />
+    </svg>
+    <svg class="ornament-bg w-48 h-48 top-1/3 -left-10 text-gold" data-speed="-0.1" viewBox="0 0 200 200" fill="currentColor">
+       <path d="M100,10 C60,10 20,40 10,90 C5,120 20,150 50,170 C80,190 120,190 150,170 C180,150 195,120 190,90 C180,40 140,10 100,10 Z M100,40 C120,40 140,55 150,75 C160,95 155,115 140,130 C125,145 100,150 75,140 C55,130 40,110 40,90 C40,65 65,40 100,40 Z" />
+    </svg>
+    <svg class="ornament-bg w-80 h-80 bottom-0 -right-20 text-gold rotate-45" data-speed="0.15" viewBox="0 0 100 100" fill="currentColor">
+        <path d="M50 0 C22.4 0 0 22.4 0 50 s22.4 50 50 50 50-22.4 50-50 S77.6 0 50 0zm0 90 C27.9 90 10 72.1 10 50 S27.9 10 50 10 s40 17.9 40 40 -17.9 40-40 40z"/>
+        <path d="M50 20 C33.4 20 20 33.4 20 50 s13.4 30 30 30 30-13.4 30-30 -13.4-30-30-30zm0 50 c-11 0-20-9-20-20 s9-20 20-20 20 9 20 20 -9 20-20 20z"/>
+    </svg>
+
+    <!-- Welcome Modal -->
+    <div id="welcome-screen" class="fixed inset-0 z-[100] bg-[#FAFAF5] flex flex-col items-center justify-center transition-all duration-1000">
+        <div class="text-center p-6 relative">
+            <div class="w-24 h-24 mx-auto mb-6 rounded-full border border-gold flex items-center justify-center animate-spin-slow">
+                <div class="w-20 h-20 rounded-full border border-gold border-dashed"></div>
+            </div>
+            <h1 class="font-serif text-4xl md:text-5xl text-gold mb-2 tracking-widest uppercase">Саида</h1>
+            <p class="font-sans text-stone-500 uppercase tracking-[0.2em] text-sm mb-8">Ұзату тойы</p>
+            <button id="enter-btn" class="bg-gold text-white font-sans px-8 py-3 rounded-full uppercase tracking-wider text-sm hover:bg-gold-light transition-all shadow-lg transform hover:scale-105 active:scale-95">
+                Шақыруды ашу
+            </button>
+        </div>
+    </div>
+
+    <!-- Audio Player Source -->
+    <audio id="bg-music" loop>
+        <!-- NOTE: For production, replace this with your local "kazakh_instrumental.mp3" -->
+        <source src="https://cdn.pixabay.com/audio/2022/05/23/audio_03d211cc33.mp3" type="audio/mpeg">
+        Your browser does not support the audio element.
+    </audio>
+
+    <!-- Music Control Button - Top Left -->
+    <div id="music-btn" class="music-control paused hidden" title="Музыканы қосу/өшіру">
+        <i class="fas fa-play text-xl" id="music-icon"></i>
+    </div>
+
+    <!-- Main Content -->
+    <main class="relative z-10 w-full max-w-lg mx-auto md:max-w-2xl overflow-hidden shadow-2xl bg-white/40 min-h-screen">
+        
+        <!-- Hero Section -->
+        <section class="min-h-screen flex flex-col justify-center items-center text-center px-6 py-20 relative">
+            <img src="1.jpg" alt="1.jpg" class="w-40 h-40 mb-8 object-cover shadow-2xl rounded-full border-4 border-white/50 animate-float">
+            <p class="font-serif text-2xl text-stone-600 italic mb-4 reveal">Аса қадірлі қонақтар!</p>
+            <h1 class="font-serif text-6xl md:text-8xl text-stone-800 mb-4 reveal delay-100 uppercase tracking-wide drop-shadow-sm">Саида</h1>
+            <div class="w-px h-16 bg-gold my-4 reveal delay-300"></div>
+            <p class="font-sans uppercase tracking-[0.3em] text-gold font-bold text-xl mb-2 reveal delay-500">Ұзату тойы</p>
+            <div class="mt-8 glass-card px-8 py-4 rounded-xl reveal delay-700">
+                <p class="font-serif text-3xl text-stone-800">05.02.2026</p>
+            </div>
+            <div class="absolute bottom-10 animate-bounce">
+                <i class="fas fa-chevron-down text-gold opacity-70"></i>
+            </div>
+        </section>
+
+        <!-- Invitation Text -->
+        <section class="py-16 px-6 text-center bg-white/50 relative backdrop-blur-sm">
+            <div class="reveal">
+                <div class="inline-block p-1 border-b-2 border-gold mb-8">
+                    <i class="fas fa-envelope-open-text text-2xl text-gold"></i>
+                </div>
+                <h2 class="font-serif text-3xl md:text-4xl mb-6 text-stone-800">Құрметті қонақтар!</h2>
+                <p class="font-serif text-xl md:text-2xl leading-relaxed text-stone-700 italic max-w-lg mx-auto stagger-text">
+                    Сіздерді аяулы қызымыз <span class="text-gold font-bold">Саиданың</span> ұзату тойына арналған ақ дастарханымыздың қадірлі қонағы болуыңызға шақырамыз.
+                </p>
+            </div>
+        </section>
+
+        <!-- Details -->
+        <section class="py-12 px-6">
+            <div class="grid grid-cols-1 gap-6">
+                <!-- Date & Time -->
+                <div class="glass-card p-6 rounded-2xl text-center reveal hover:scale-[1.02] transition-transform">
+                    <div class="w-12 h-12 bg-gold/10 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="far fa-calendar-alt text-gold text-xl"></i>
+                    </div>
+                    <h3 class="font-sans uppercase text-sm tracking-widest text-stone-500 mb-4">Той күні</h3>
+                    <div class="relative overflow-hidden rounded-lg border border-gold/20 shadow-md mb-4 group">
+                        <img src="2.jpg" alt="Күнтізбе" class="w-full h-auto object-cover transform transition duration-700 group-hover:scale-105">
+                    </div>
+                    <p class="font-serif text-3xl text-stone-800">05 Ақпан 2026</p>
+                    <p class="font-serif text-2xl text-gold mt-1">Сағат 16:00-де</p>
+                </div>
+
+                <!-- Location -->
+                <div class="glass-card p-8 rounded-2xl text-center reveal hover:scale-[1.02] transition-transform">
+                    <div class="w-12 h-12 bg-gold/10 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-map-marker-alt text-gold text-xl"></i>
+                    </div>
+                    <h3 class="font-sans uppercase text-sm tracking-widest text-stone-500 mb-2">Мекен жайымыз</h3>
+                    <p class="font-serif text-xl text-stone-800 mb-1">«Santau» мейрамханасы</p>
+                    <p class="font-sans text-stone-500 text-sm">Астана қаласы, Қорғалжын көшесі 29</p>
+                    <div class="mt-6">
+                        <a href="https://2gis.kz/astana/search/Santau" target="_blank" class="inline-flex items-center gap-2 bg-green-600 text-white px-6 py-3 rounded-lg hover:bg-green-700 transition shadow-lg text-sm font-medium transform active:scale-95">
+                            <i class="fas fa-location-arrow"></i> 2GIS-та ашу
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- RSVP Form -->
+        <section class="py-16 px-6 relative">
+            <div class="glass-card p-8 rounded-2xl reveal relative overflow-hidden">
+                <div class="absolute top-0 right-0 -mt-4 -mr-4 w-24 h-24 bg-gold/10 rounded-full blur-xl"></div>
+                <h2 class="font-serif text-3xl text-center mb-2">Келуіңізді растаңыз</h2>
+                <p class="text-center text-stone-500 text-sm mb-8 font-sans">Тойдың сәнін келтіруіңізді өтінеміз</p>
+
+                <form id="rsvpForm" class="space-y-6">
+                    <div>
+                        <label class="block text-sm font-medium text-stone-600 mb-2 font-sans uppercase tracking-wider">Аты-жөніңіз</label>
+                        <input type="text" class="w-full bg-white/50 border border-stone-200 rounded-lg px-4 py-3 outline-none focus:border-gold focus:ring-1 focus:ring-gold transition font-serif text-lg placeholder-stone-300" placeholder="Мысалы: Арман және Әлия">
+                    </div>
+
+                    <p class="text-center text-stone-500 text-sm font-sans animate-pulse">Қатысуды растау үшін төмен қарай жылжыңыз ↓</p>
+
+                    <div class="grid grid-cols-2 gap-4">
+                        <!-- Option 1: "Қатысамын" -->
+                        <label class="cursor-pointer group relative">
+                            <input type="radio" name="status" value="yes" class="peer sr-only">
+                            <div class="p-4 rounded-lg border border-stone-200 bg-white/50 text-center transition h-full flex flex-col justify-center items-center peer-checked:border-gold peer-checked:bg-gold/10 peer-checked:text-stone-800 hover:border-gold/50">
+                                <i class="fas fa-check-circle mb-2 text-xl block text-green-600"></i>
+                                <span class="text-sm font-medium">Қатысамын</span>
+                            </div>
+                        </label>
+                        
+                        <!-- Option 2: "Қатыса алмаймын" -->
+                        <label class="cursor-pointer group relative">
+                            <input type="radio" name="status" value="no" class="peer sr-only">
+                            <div class="p-4 rounded-lg border border-stone-200 bg-white/50 text-center transition h-full flex flex-col justify-center items-center peer-checked:border-red-400 peer-checked:bg-red-50 peer-checked:text-stone-800 hover:border-red-200">
+                                <i class="fas fa-times-circle mb-2 text-xl block text-stone-400 group-hover:text-red-400 peer-checked:text-red-500 transition-colors"></i>
+                                <span class="text-sm font-medium">Қатыса алмаймын</span>
+                            </div>
+                        </label>
+                    </div>
+
+                    <div>
+                         <label class="block text-sm font-medium text-stone-600 mb-2 font-sans uppercase tracking-wider">Қонақ саны</label>
+                         <select class="w-full bg-white/50 border border-stone-200 rounded-lg px-4 py-3 outline-none focus:border-gold transition font-serif">
+                             <option>1</option>
+                             <option>2</option>
+                             <option>3</option>
+                             <option>4</option>
+                             <option>5+</option>
+                         </select>
+                    </div>
+
+                    <button type="submit" class="w-full bg-stone-800 text-white font-sans uppercase tracking-widest py-4 rounded-lg hover:bg-stone-700 transition shadow-lg mt-4 transform active:scale-95">
+                        ЖІБЕРУ
+                    </button>
+                </form>
+            </div>
+        </section>
+
+        <!-- Footer & Countdown -->
+        <footer class="bg-[#F5F5DC] text-stone-800 pt-12 pb-10 text-center relative overflow-hidden border-t border-gold/20">
+             <div class="mb-10 reveal">
+                <p class="font-sans text-xs uppercase tracking-[0.2em] text-gold mb-4">Тойға дейін:</p>
+                <div class="flex justify-center gap-6" id="footer-countdown"></div>
+            </div>
+            <svg class="absolute top-0 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-full h-12 text-[#FAFAF5]" viewBox="0 0 100 100" preserveAspectRatio="none">
+                <path d="M0 100 C 20 0 50 0 100 100 Z" fill="currentColor"></path>
+            </svg>
+            <div class="relative z-10 px-6">
+                <h2 class="font-serif text-2xl md:text-3xl mb-4 italic leading-relaxed text-stone-700">Қуанышымызға ортақ болыңыздар!</h2>
+                <div class="w-16 h-px bg-gold/50 mx-auto mb-6"></div>
+                <div class="mt-4 opacity-40">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/5/53/Koshkar_muiz.svg" alt="Ornament" class="w-8 h-8 mx-auto">
+                </div>
+            </div>
+        </footer>
+    </main>
+
+    <!-- Success Modal -->
+    <div id="modal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 opacity-0 pointer-events-none transition-opacity duration-300 backdrop-blur-sm">
+        <div class="bg-white p-8 rounded-2xl max-w-sm mx-4 text-center transform scale-90 transition-transform duration-300 shadow-2xl border border-gold/20" id="modal-content">
+            <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                <i class="fas fa-check text-green-600 text-2xl"></i>
+            </div>
+            <h3 class="font-serif text-2xl mb-2">Рахмет!</h3>
+            <p class="text-stone-600 mb-6">Сіздің жауабыңыз қабылданды.</p>
+            <button onclick="closeModal()" class="bg-stone-800 text-white px-6 py-2 rounded-lg font-sans text-sm uppercase hover:bg-stone-700 transition">Жабу</button>
+        </div>
+    </div>
+
+    <script>
+        // --- Audio & Welcome Screen Logic ---
+        const welcomeScreen = document.getElementById('welcome-screen');
+        const enterBtn = document.getElementById('enter-btn');
+        const bgMusic = document.getElementById('bg-music');
+        const musicBtn = document.getElementById('music-btn');
+        const musicIcon = document.getElementById('music-icon');
+        let isPlaying = false;
+
+        function playMusic() {
+            bgMusic.volume = 0.5;
+            bgMusic.play().then(() => {
+                isPlaying = true;
+                musicBtn.classList.remove('paused', 'hidden');
+                musicBtn.classList.add('playing');
+                musicIcon.classList.remove('fa-play');
+                musicIcon.classList.add('fa-pause');
+            }).catch(e => {
+                console.log("Autoplay prevented", e);
+                musicBtn.classList.remove('hidden');
+                musicBtn.classList.add('paused');
+                musicIcon.classList.add('fa-play');
+            });
+        }
+
+        function pauseMusic() {
+            bgMusic.pause();
+            musicBtn.classList.remove('playing');
+            musicBtn.classList.add('paused');
+            musicIcon.classList.remove('fa-pause');
+            musicIcon.classList.add('fa-play');
+            isPlaying = false;
+        }
+
+        // Button Click to start
+        enterBtn.addEventListener('click', () => {
+            welcomeScreen.style.opacity = '0';
+            setTimeout(() => {
+                welcomeScreen.style.display = 'none';
+                document.body.classList.remove('overflow-hidden');
+            }, 1000);
+            playMusic();
+        });
+
+        // Toggle button
+        musicBtn.addEventListener('click', () => {
+            if (isPlaying) {
+                pauseMusic();
+            } else {
+                playMusic();
+            }
+        });
+
+        // Autoplay on first scroll
+        let hasScrolled = false;
+        document.addEventListener('scroll', () => {
+            if (!hasScrolled && !isPlaying) {
+                hasScrolled = true;
+                playMusic();
+            }
+            // Parallax logic
+            const scrolled = window.scrollY;
+            document.querySelectorAll('.ornament-bg').forEach(el => {
+                const speed = el.getAttribute('data-speed');
+                el.style.transform = `translateY(${scrolled * speed}px)`;
+            });
+        }, { passive: true });
+
+
+        // --- Reveal Animation ---
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) entry.target.classList.add('active');
+            });
+        }, { threshold: 0.15, rootMargin: "0px 0px -50px 0px" });
+
+        document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+        // --- Countdown Timer ---
+        const weddingDate = new Date('February 5, 2026 16:00:00').getTime();
+        const footerCountdownEl = document.getElementById('footer-countdown');
+
+        function updateCountdown() {
+            const now = new Date().getTime();
+            const distance = weddingDate - now;
+
+            if (distance < 0) {
+                footerCountdownEl.innerHTML = '<span class="text-gold">Той басталды!</span>';
+                return;
+            }
+
+            const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+
+            footerCountdownEl.innerHTML = `
+                <div class="text-center animate-fade-in-up">
+                    <span class="block text-3xl font-serif text-stone-800">${days}</span>
+                    <span class="text-[10px] uppercase text-stone-500 tracking-widest">күн</span>
+                </div>
+                <div class="text-3xl font-serif text-gold/50">:</div>
+                <div class="text-center animate-fade-in-up" style="animation-delay: 0.1s">
+                    <span class="block text-3xl font-serif text-stone-800">${hours}</span>
+                    <span class="text-[10px] uppercase text-stone-500 tracking-widest">сағат</span>
+                </div>
+            `;
+        }
+        setInterval(updateCountdown, 1000);
+        updateCountdown();
+
+        // --- Modal ---
+        function showModal() {
+            const modal = document.getElementById('modal');
+            const content = document.getElementById('modal-content');
+            modal.classList.remove('opacity-0', 'pointer-events-none');
+            content.classList.remove('scale-90');
+            content.classList.add('scale-100');
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('modal');
+            const content = document.getElementById('modal-content');
+            modal.classList.add('opacity-0', 'pointer-events-none');
+            content.classList.add('scale-90');
+            content.classList.remove('scale-100');
+        }
+
+        document.getElementById('rsvpForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            showModal();
+            e.target.reset();
+        });
+    </script>
+</body>
+</html>
